@@ -18,31 +18,23 @@ export class StoresService {
 
   async create(createStoreDto: CreateStoreDto): Promise<Store> {
     try {
-      this.logger.log('Creating store with data:', JSON.stringify(createStoreDto, null, 2));
+     
       
-      // TEMPORARY: Skip user validation for testing
-      // Simply create the store with the provided data
       const store = this.storeRepository.create({
         ...createStoreDto,
         // Ensure isActive has a default value
         isActive: createStoreDto.isActive !== undefined ? createStoreDto.isActive : true,
       });
 
-      this.logger.log('Store entity created, saving to database...');
       const savedStore = await this.storeRepository.save(store);
-      
-      this.logger.log(`✅ Store created successfully with ID: ${savedStore.id}`);
-      this.logger.log('Saved store:', JSON.stringify(savedStore, null, 2));
-      
+    
       return savedStore;
-    } catch (error: unknown) { // Added type annotation
-      this.logger.error('❌ Failed to create store:', error);
+    } catch (error: unknown) { 
       
       // Provide more detailed error message
       const errorMessage = error instanceof Error ? error.message : 'Unknown database error';
       const errorStack = error instanceof Error ? error.stack : 'No stack trace';
       
-      this.logger.error('Error stack:', errorStack);
       
       throw new InternalServerErrorException(
         `Failed to create store: ${errorMessage}. ` +
@@ -204,7 +196,6 @@ export class StoresService {
         storesByType: typeMap,
       };
     } catch (error: unknown) {
-      this.logger.error('Failed to fetch statistics:', error);
       throw new InternalServerErrorException('Failed to fetch statistics');
     }
   }
@@ -216,7 +207,6 @@ export class StoresService {
         order: { createdAt: 'DESC' }
       });
     } catch (error: unknown) {
-      this.logger.error('Failed to fetch user stores:', error);
       throw new InternalServerErrorException('Failed to fetch user stores');
     }
   }
